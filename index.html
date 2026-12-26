@@ -3,25 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CS Mobile Lite</title>
+  <title>BLAZE STRIKE</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <meta name="theme-color" content="#f59e0b" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body { overflow: hidden; background: #0d1117; font-family: Arial, sans-serif; color: #fff; touch-action: none; }
     #menu {
-      position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e293b);
+      position: fixed; inset: 0; background: radial-gradient(circle at center, #1e293b, #090d16);
       display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; padding: 20px;
     }
-    h1 { font-size: 36px; letter-spacing: 2px; color: #f59e0b; text-shadow: 0 4px 15px rgba(245,158,11,0.4); margin-bottom: 10px; text-align: center; }
-    p { color: #94a3b8; margin-bottom: 25px; text-align: center; font-size: 14px; }
-    .quality-box { display: flex; gap: 10px; margin-bottom: 25px; }
+    #game-logo {
+      width: 150px; height: 150px; border-radius: 24px; object-fit: cover;
+      border: 3px solid #f59e0b; box-shadow: 0 0 25px rgba(245, 158, 11, 0.6); margin-bottom: 15px;
+    }
+    h1 { font-size: 34px; letter-spacing: 2px; color: #f59e0b; text-shadow: 0 4px 15px rgba(245,158,11,0.5); margin-bottom: 6px; text-align: center; }
+    p { color: #94a3b8; margin-bottom: 20px; text-align: center; font-size: 14px; }
+    .quality-box { display: flex; gap: 10px; margin-bottom: 22px; }
     .q-btn {
-      padding: 10px 16px; border: 2px solid #334155; background: #1e293b; color: #cbd5e1;
-      border-radius: 8px; font-weight: bold; cursor: pointer;
+      padding: 10px 14px; border: 2px solid #334155; background: #1e293b; color: #cbd5e1;
+      border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;
     }
     .q-btn.active { border-color: #f59e0b; background: #f59e0b; color: #000; }
     #play-btn {
-      padding: 16px 48px; font-size: 20px; font-weight: bold; background: #22c55e; color: #000;
-      border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 20px rgba(34,197,94,0.4);
+      padding: 15px 50px; font-size: 20px; font-weight: bold; background: linear-gradient(180deg, #f97316, #ea580c);
+      color: #fff; border: none; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 20px rgba(249,115,22,0.5);
     }
     #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 5; }
     #crosshair {
@@ -32,12 +40,12 @@
     #crosshair::before { top: 8px; left: 0; width: 18px; height: 2px; }
     #crosshair::after { left: 8px; top: 0; width: 2px; height: 18px; }
     #stats {
-      position: absolute; top: 15px; left: 15px; background: rgba(0,0,0,0.5);
-      padding: 8px 14px; border-radius: 8px; font-size: 16px; font-weight: bold;
+      position: absolute; top: 15px; left: 15px; background: rgba(0,0,0,0.6);
+      padding: 8px 14px; border-radius: 8px; font-size: 15px; font-weight: bold; border-left: 3px solid #f59e0b;
     }
     #ammo {
-      position: absolute; bottom: 20px; right: 20px; background: rgba(0,0,0,0.6);
-      padding: 10px 16px; border-radius: 8px; font-size: 18px; font-weight: bold; color: #f59e0b;
+      position: absolute; bottom: 20px; right: 20px; background: rgba(0,0,0,0.65);
+      padding: 10px 16px; border-radius: 8px; font-size: 17px; font-weight: bold; color: #f59e0b;
     }
     #controls { position: absolute; inset: 0; pointer-events: none; }
     #joy-zone {
@@ -47,24 +55,25 @@
     }
     #joy-stick {
       position: absolute; top: 35px; left: 35px; width: 50px; height: 50px;
-      background: rgba(245,158,11,0.8); border-radius: 50%;
+      background: rgba(245,158,11,0.85); border-radius: 50%;
     }
     #look-zone { position: absolute; top: 0; right: 0; width: 55%; height: 100%; pointer-events: auto; }
     .action-btn {
-      position: absolute; width: 68px; height: 68px; border-radius: 50%; border: 2px solid #fff;
-      font-weight: bold; font-size: 14px; color: #fff; pointer-events: auto; display: flex;
+      position: absolute; border-radius: 50%; border: 2px solid #fff;
+      font-weight: bold; font-size: 13px; color: #fff; pointer-events: auto; display: flex;
       align-items: center; justify-content: center;
     }
-    #fire-btn { bottom: 95px; right: 30px; background: rgba(239,68,68,0.75); width: 78px; height: 78px; }
-    #jump-btn { bottom: 185px; right: 35px; background: rgba(59,130,246,0.65); width: 56px; height: 56px; }
-    #reload-btn { bottom: 95px; right: 120px; background: rgba(245,158,11,0.7); width: 56px; height: 56px; }
+    #fire-btn { bottom: 95px; right: 30px; background: rgba(239,68,68,0.8); width: 78px; height: 78px; }
+    #jump-btn { bottom: 185px; right: 35px; background: rgba(59,130,246,0.7); width: 56px; height: 56px; }
+    #reload-btn { bottom: 95px; right: 120px; background: rgba(245,158,11,0.75); width: 56px; height: 56px; }
   </style>
 </head>
 <body>
 
   <div id="menu">
-    <h1>CS MOBILE LITE</h1>
-    <p>Оптимізований 3D-шутер для телефону та слабкого ПК</p>
+    <img id="game-logo" src="icon.png" alt="BLAZE STRIKE" />
+    <h1>BLAZE STRIKE</h1>
+    <p>3D-шутер для телефону та слабкого ПК</p>
     <div class="quality-box">
       <button class="q-btn active" data-q="low">Низька (60 FPS)</button>
       <button class="q-btn" data-q="med">Середня</button>
@@ -76,7 +85,7 @@
   <div id="hud">
     <div id="stats">Вбивств: <span id="score">0</span> | HP: 100</div>
     <div id="crosshair"></div>
-    <div id="ammo">AK-47: <span id="bullets">30</span> / ∞</div>
+    <div id="ammo">M4A1: <span id="bullets">30</span> / ∞</div>
     <div id="controls">
       <div id="joy-zone"><div id="joy-stick"></div></div>
       <div id="look-zone"></div>
@@ -128,7 +137,6 @@
       dirLight.position.set(10, 20, 10);
       scene.add(dirLight);
 
-      // Підлога (карта в стилі Dust)
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(60, 60),
         new THREE.MeshLambertMaterial({ color: 0xd2b48c })
@@ -136,7 +144,6 @@
       floor.rotation.x = -Math.PI / 2;
       scene.add(floor);
 
-      // Стіни та укриття (ящики)
       const boxGeo = new THREE.BoxGeometry(2.5, 2.5, 2.5);
       const boxMat = new THREE.MeshLambertMaterial({ color: 0x8b5a2b });
       const wallMat = new THREE.MeshLambertMaterial({ color: 0x9ca3af });
@@ -150,7 +157,6 @@
         scene.add(m);
       });
 
-      // Межі карти
       const walls = [
         [0, 2.5, -30, 60, 5, 1], [0, 2.5, 30, 60, 5, 1],
         [-30, 2.5, 0, 1, 5, 60], [30, 2.5, 0, 1, 5, 60]
@@ -161,12 +167,11 @@
         scene.add(m);
       });
 
-      // Модель AK-47 в руках
       gun = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.55), new THREE.MeshLambertMaterial({ color: 0x1f2937 }));
-      const wood = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.08, 0.22), new THREE.MeshLambertMaterial({ color: 0x78350f }));
-      wood.position.set(0, -0.02, 0.18);
-      gun.add(body, wood);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.58), new THREE.MeshLambertMaterial({ color: 0x111827 }));
+      const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.25), new THREE.MeshLambertMaterial({ color: 0x374151 }));
+      barrel.position.set(0, 0.02, -0.35);
+      gun.add(body, barrel);
       gun.position.set(0.26, -0.24, -0.45);
       camera.add(gun);
       scene.add(camera);
@@ -220,25 +225,23 @@
     }
 
     function setupControls() {
-      // ПК керування
       window.addEventListener('keydown', e => {
         keys[e.code] = true;
         if (e.code === 'KeyR') reload();
         if (e.code === 'Space' && onGround) { velY = 0.16; onGround = false; }
       });
       window.addEventListener('keyup', e => keys[e.code] = false);
-      renderer.domElement.addEventListener('click', () => {
-        if (document.pointerLockElement !== renderer.domElement && window.innerWidth > 768) {
-          renderer.domElement.requestPointerLock();
-        } else { shoot(); }
-      });
-      window.addEventListener('mousemove', e => {
-        if (document.pointerLockElement === renderer.domElement) {
-          yaw -= e.movementX * 0.0025;
+renderer.domElement.addEventListener('click', () => {
+if (document.pointerLockElement !== renderer.domElement && window.innerWidth > 768) {
+renderer.domElement.requestPointerLock();
+} else { shoot(); }
+});
+window.addEventListener('mousemove', e => {
+if (document.pointerLockElement === renderer.domElement) {
+yaw -= e.movementX * 0.0025;
 pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * 0.0025));
 }
 });
-// Сенсорне керування для телефону
 const joyZone = document.getElementById('joy-zone');
 const joyStick = document.getElementById('joy-stick');
 joyZone.addEventListener('touchmove', e => {
