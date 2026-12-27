@@ -28,7 +28,7 @@
       padding: 10px 14px; margin-bottom: 14px; width: 100%; max-width: 370px;
     }
     .setting-label { font-size: 10px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; display: block; text-align: center; }
-    
+
     .id-row { display: flex; gap: 8px; margin-bottom: 12px; }
     #player-id-input {
       flex: 1; background: #0f172a; border: 1px solid #f59e0b; color: #f59e0b; font-family: monospace;
@@ -160,10 +160,10 @@
   <div id="menu">
     <img id="game-logo" src="icon.png" alt="BLAZE STRIKE" />
     <h1>BLAZE STRIKE</h1>
-    <div class="subtitle">MAP: DE_MIRAGE | FACEIT READY ID</div>
+    <div class="subtitle">MAP: DE_MIRAGE | OFFICIAL BUILD</div>
 
     <div class="settings-panel">
-      <span class="setting-label">ID Акаунта (для FACEIT) та Нікнейм</span>
+      <span class="setting-label">ID Акаунта та Нікнейм</span>
       <div class="id-row">
         <input type="text" id="player-id-input" maxlength="6" value="000001" placeholder="000001" />
         <input type="text" id="nick-input" maxlength="14" value="Player" placeholder="Твій нік" />
@@ -211,7 +211,9 @@ AK-47
 ZOOM
 СТРИБОК
 R
-// Завантаження збереженого ID та ніку
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 const idInput = document.getElementById('player-id-input');
 const nickInput = document.getElementById('nick-input');
 if (localStorage.getItem('bs_id')) idInput.value = localStorage.getItem('bs_id');
@@ -294,7 +296,6 @@ startRound();
 setupControls();
 animate();
 }
-// Карта у стилі DE_MIRAGE (A-Site, Triple Box, Tetris, Connector, Palace)
 function buildMirageMap(isStrong) {
 const sandFloor = new THREE.MeshLambertMaterial({ color: 0xd6b887 });
 const sandstoneWall = new THREE.MeshLambertMaterial({ color: 0xe2c799 });
@@ -305,29 +306,21 @@ const floor = new THREE.Mesh(new THREE.PlaneGeometry(72, 72), sandFloor);
 floor.rotation.x = -Math.PI / 2;
 if (isStrong) floor.receiveShadow = true;
 scene.add(floor);
-// Розмітка пленту A
 const siteZone = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), redSite);
 siteZone.rotation.x = -Math.PI / 2;
 siteZone.position.set(-4, 0.02, -4);
 scene.add(siteZone);
 const blocks = [
-// Triple Box (A-Site)
 { pos: [-5, 1.2, -5], size: [2.4, 2.4, 2.4], mat: woodCrate },
-{ pos: [-5, 3.3, -5], size: [2.0, 1.8, 2.0], mat: woodCrate },
+{ pos: [-5, 3.3, -5], size: [2.2, 1.8, 2.2], mat: woodCrate },
 { pos: [-2.8, 1.1, -5], size: [2.0, 2.2, 2.2], mat: woodCrate },
-// Firebox / Default
-{ pos: [-11, 1.2, -8], size: [2.4, 2.4, 2.4], mat: woodCrate },
-// Tetris (вихід з A-Ramp)
-{ pos: [7, 1.0, 4], size: [3.2, 2.0, 3.2], mat: sandstoneWall },
-{ pos: [7.6, 2.6, 4.6], size: [1.8, 1.4, 1.8], mat: darkTrim },
-// Стіна Palace / Вихід
-{ pos: [14, 3.0, -4], size: [2.0, 6.0, 16.0], mat: sandstoneWall },
-// Стіна Ticket / CT Spawn
-{ pos: [-14, 3.0, 10], size: [12.0, 6.0, 2.0], mat: sandstoneWall },
-// Колони Connector / Mid
-{ pos: [-2, 3.0, -18], size: [8.0, 6.0, 2.5], mat: sandstoneWall },
+{ pos: [-11, 1.2, -8], size: [2.5, 2.4, 2.5], mat: woodCrate },
+{ pos: [6, 1.1, 2], size: [3.2, 2.2, 2.2], mat: sandstoneWall },
+{ pos: [7, 2.6, 2], size: [1.6, 1.2, 2.2], mat: darkTrim },
+{ pos: [14, 3.0, -4], size: [2.0, 6.0, 14.0], mat: sandstoneWall },
+{ pos: [-14, 3.0, 10], size: [2.0, 6.0, 12.0], mat: sandstoneWall },
+{ pos: [-2, 3.0, -18], size: [4.5, 6.0, 4.5], mat: sandstoneWall },
 { pos: [10, 1.3, -16], size: [2.6, 2.6, 2.6], mat: woodCrate },
-// Зовнішні стіни карти
 { pos: [0, 3.5, -36], size:, mat: darkTrim },
 { pos: [0, 3.5, 36], size:, mat: darkTrim },
 { pos: [-36, 3.5, 0], size:, mat: darkTrim },
@@ -348,18 +341,16 @@ playerHP = 100;
 document.getElementById('hp-val').textContent = playerHP;
 document.getElementById('hp-val').style.color = '#22c55e';
 document.getElementById('round-banner').style.display = 'none';
-// Позиція гравця на CT Spawn (Mirage)
 camera.position.set(-8, 1.7, 22);
 yaw = -0.2;
 pitch = 0;
-// Очищення старих ботів
 enemies.forEach(b => scene.remove(b));
 enemies = [];
 hitboxes = [];
 const spawnPoints = [
-[2, 0, -2], [-9, 0, -12], [9, 0, -10], [4, 0, -24], [-14, 0, -22]
+[2, -2], [-9, -12], [9, -10], [4, -24], [-14, -22]
 ];
-spawnPoints.forEach(pt => spawnBot(pt[0], pt[2]));
+spawnPoints.forEach(pt => spawnBot(pt[0], pt[1]));
 }
 function endRound(playerWon) {
 if (!roundActive) return;
@@ -703,7 +694,6 @@ camera.position.z = nextZ;
 camera.position.y += velY;
 if (camera.position.y > 1.7) velY -= 0.0085;
 else { camera.position.y = 1.7; velY = 0; onGround = true; }
-// Поведінка ботів на Mirage та стрільба у відповідь
 enemies.forEach(bot => {
 bot.position.x += bot.userData.dir * bot.userData.speed;
 if (Math.abs(bot.position.x) > 28) bot.userData.dir *= -1;
