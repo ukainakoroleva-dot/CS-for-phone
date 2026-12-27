@@ -11,23 +11,51 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="menu">
-    <img id="game-logo" src="icon.png" alt="BLAZE STRIKE" />
-    <h1>BLAZE STRIKE</h1>
-    <div class="subtitle">MAP: DE_MIRAGE | OFFICIAL BUILD</div>
-    <div class="settings-panel">
-      <span class="setting-label">ID Акаунта та Нікнейм</span>
-      <div class="id-row">
-        <input type="text" id="player-id-input" maxlength="6" value="000001" placeholder="000001" />
-        <input type="text" id="nick-input" maxlength="14" value="Player" placeholder="Твій нік" />
+  <div id="lobby">
+    <div id="lobby-top">
+      <div id="profile-card">
+        <img id="lobby-ava" src="icon.png" alt="AVA" />
+        <div id="profile-info">
+          <input type="text" id="nick-input" maxlength="14" value="Player" />
+          <div id="id-line">ID: <input type="text" id="player-id-input" maxlength="6" value="000001" /></div>
+        </div>
       </div>
-      <span class="setting-label">Продуктивність девайсу</span>
-      <div class="device-box">
-        <button class="dev-btn active" data-mode="weak">Слабкий девайс<small>60 FPS без фризів</small></button>
-        <button class="dev-btn" data-mode="strong">Сильний девайс<small>Тіні та HD графіка</small></button>
+
+      <div id="faceit-badge-top">
+        <span class="fc-tag">FACEIT</span>
+        <span id="lobby-lvl" class="lvl-pill lvl-5">LVL 5</span>
+        <span id="lobby-elo">1250 ELO</span>
       </div>
     </div>
-    <button id="play-btn">ГРАТИ MIRAGE</button>
+
+    <div id="lobby-center-title">
+      <h1>BLAZE STRIKE</h1>
+      <p>MAP: DE_MIRAGE</p>
+    </div>
+
+    <div id="lobby-bottom">
+      <div id="lobby-settings">
+        <div class="set-group">
+          <span class="set-lbl">РЕЖИМ / РАНГ FACEIT</span>
+          <div class="btn-row">
+            <button class="mode-btn active" data-lvl="1">1 LVL<small>Новачок</small></button>
+            <button class="mode-btn" data-lvl="5">5 LVL<small>Середній</small></button>
+            <button class="mode-btn" data-lvl="8">8 LVL<small>Сильний</small></button>
+            <button class="mode-btn" data-lvl="10">10 LVL<small>Кіберспорт</small></button>
+          </div>
+        </div>
+
+        <div class="set-group">
+          <span class="set-lbl">ДЕВАЙС</span>
+          <div class="btn-row">
+            <button class="dev-btn active" data-mode="weak">Слабкий (60 FPS)</button>
+            <button class="dev-btn" data-mode="strong">Сильний (HD)</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="play-btn">ГРАТИ</button>
+    </div>
   </div>
 
   <div id="damage-vignette"></div>
@@ -35,17 +63,19 @@
 
   <div id="hud">
     <div id="top-bar">
-      <div class="hud-box" id="player-badge">ID: 000001</div>
+      <div class="hud-box" id="player-badge">Player [000001]</div>
       <div id="round-board">
         <span style="color:#38bdf8">CT: <span id="ct-score">0</span></span>
-        <span style="color:#94a3b8; font-size:11px;">MIRAGE</span>
+        <span id="match-mode-lbl" style="color:#f97316; font-size:11px;">FACEIT LVL 1</span>
         <span style="color:#f87171">T: <span id="t-score">0</span></span>
       </div>
       <div class="hud-box" id="fps-counter">FPS: 60</div>
     </div>
+
     <div id="hp-box">HP: <span id="hp-val" style="color:#22c55e">100</span> | KILLS: <span id="score" style="color:#f59e0b">0</span></div>
     <div id="kill-feed"></div>
     <div id="round-banner">РАУНД ВИГРАНО!</div>
+
     <div id="crosshair">
       <div id="ch-top" class="ch-line"></div>
       <div id="ch-bot" class="ch-line"></div>
@@ -53,16 +83,19 @@
       <div id="ch-right" class="ch-line"></div>
     </div>
     <div id="hitmarker"></div>
+
     <div id="weapon-bar">
       <div class="w-slot active" data-w="ak47">1. AK-47</div>
       <div class="w-slot" data-w="m4a1">2. M4A1</div>
       <div class="w-slot" data-w="awp">3. AWP</div>
       <div class="w-slot" data-w="knife">4. НІЖ</div>
     </div>
+
     <div id="ammo-box">
       <div id="weapon-name">AK-47</div>
       <div id="ammo-count"><span id="bullets">30</span> / ∞</div>
     </div>
+
     <div id="joy-zone"><div id="joy-stick"></div></div>
     <div id="look-zone"></div>
     <div id="fire-btn" class="action-btn">ВОГОНЬ</div>
