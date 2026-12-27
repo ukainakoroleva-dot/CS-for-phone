@@ -21,21 +21,21 @@ function updateFaceitUI() {
 updateFaceitUI();
 
 document.querySelectorAll('.mode-btn').forEach(btn => {
-  btn.onclick = () => {
+  btn.addEventListener('click', () => {
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     faceitLvl = parseInt(btn.dataset.lvl);
     faceitElo = LVL_CONFIG[faceitLvl].elo;
     updateFaceitUI();
-  };
+  });
 });
 
 document.querySelectorAll('.dev-btn').forEach(btn => {
-  btn.onclick = () => {
+  btn.addEventListener('click', () => {
     document.querySelectorAll('.dev-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     deviceMode = btn.dataset.mode;
-  };
+  });
 });
 
 const WEAPONS = {
@@ -105,7 +105,7 @@ function initLobbyScene() {
   animate();
 }
 
-document.getElementById('play-btn').onclick = () => {
+document.getElementById('play-btn').addEventListener('click', () => {
   let rawId = idInput.value.replace(/\D/g, '') || '1';
   playerID = rawId.padStart(6, '0');
   playerNick = nickInput.value.trim() || 'Player';
@@ -122,11 +122,11 @@ document.getElementById('play-btn').onclick = () => {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   } catch (e) {}
   startMirageMatch();
-};
+});
 
 function startMirageMatch() {
   const isStrong = deviceMode === 'strong';
-  while (scene.children.length > 0) scene.remove(scene.children[0]);
+  while (scene.children.length > 0) scene.remove(scene.children.item(0));
 
   scene.background = new THREE.Color(0x93c5fd);
   scene.fog = new THREE.Fog(0x93c5fd, 22, isStrong ? 95 : 58);
@@ -208,7 +208,7 @@ function startRound() {
   enemies = [];
   hitboxes = [];
 
-  [[2, -2], [-9, -12], [9, -10], [4, -24], [-14, -22]].forEach(pt => spawnBot(pt[0], pt[1]));
+  [[2, -2], [-9, -12], [9, -10], [4, -24], [-14, -22]].forEach(pt => spawnBot(pt.at(0), pt.at(1)));
 }
 
 function endRound(playerWon) {
@@ -240,7 +240,7 @@ function playGunSound(type) {
   osc.type = type === 'knife' ? 'triangle' : 'sawtooth';
   const freq = type === 'awp' ? 110 : (type === 'ak47' ? 155 : (type === 'm4a1' ? 190 : 320));
   osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(35, audioCtx.currentTime + 0.1);
+osc.frequency.exponentialRampToValueAtTime(35, audioCtx.currentTime + 0.1);
 gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
 osc.connect(gain); gain.connect(audioCtx.destination);
@@ -254,7 +254,7 @@ document.querySelectorAll('.w-slot').forEach(el => el.classList.toggle('active',
 const w = WEAPONS[key];
 document.getElementById('weapon-name').textContent = w.name;
 document.getElementById('bullets').textContent = key === 'knife' ? '∞' : w.ammo;
-while (weaponGroup.children.length > 0) weaponGroup.remove(weaponGroup.children[0]);
+while (weaponGroup.children.length > 0) weaponGroup.remove(weaponGroup.children.at(0));
 const dark = new THREE.MeshLambertMaterial({ color: 0x18181b });
 const wood = new THREE.MeshLambertMaterial({ color: 0x854d0e });
 const green = new THREE.MeshLambertMaterial({ color: 0x166534 });
@@ -336,8 +336,9 @@ raycaster.setFromCamera(new THREE.Vector2((Math.random() - 0.5) * spread, (curre
 const hits = raycaster.intersectObjects([...hitboxes, ...obstacleMeshes]);
 let endPt = new THREE.Vector3(); raycaster.ray.at(Math.min(w.range, 48), endPt);
 if (hits.length > 0) {
-endPt = hits[0].point;
-const part = hits[0].object;
+const firstHit = hits.at(0);
+endPt = firstHit.point;
+const part = firstHit.object;
 if (part.userData && part.userData.bot) {
 const bot = part.userData.bot;
 const isHead = part.userData.zone === 'head';
@@ -419,7 +420,7 @@ yaw -= e.movementX * sens; pitch = Math.max(-1.35, Math.min(1.35, pitch - e.move
 const joyZone = document.getElementById('joy-zone'), joyStick = document.getElementById('joy-stick');
 joyZone.addEventListener('touchmove', e => {
 e.preventDefault();
-const rect = joyZone.getBoundingClientRect(), t = e.targetTouches[0];
+const rect = joyZone.getBoundingClientRect(), t = e.targetTouches.item(0);
 let dx = t.clientX - (rect.left + 57), dy = t.clientY - (rect.top + 57);
 const dist = Math.min(38, Math.hypot(dx, dy)), angle = Math.atan2(dy, dx);
 joyStick.style.transform = translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px);
@@ -428,10 +429,13 @@ moveX = (Math.cos(angle) * dist) / 38; moveZ = (Math.sin(angle) * dist) / 38;
 joyZone.addEventListener('touchend', () => { joyStick.style.transform = 'translate(0,0)'; moveX = 0; moveZ = 0; });
 let lastTX = 0, lastTY = 0;
 const lookZone = document.getElementById('look-zone');
-lookZone.addEventListener('touchstart', e => { lastTX = e.targetTouches[0].clientX; lastTY = e.targetTouches[0].clientY; });
+lookZone.addEventListener('touchstart', e => {
+const t = e.targetTouches.item(0);
+lastTX = t.clientX; lastTY = t.clientY;
+});
 lookZone.addEventListener('touchmove', e => {
 e.preventDefault();
-const t = e.targetTouches[0], sens = zoomed ? 0.002 : 0.0055;
+const t = e.targetTouches.item(0), sens = zoomed ? 0.002 : 0.0055;
 yaw -= (t.clientX - lastTX) * sens; pitch = Math.max(-1.35, Math.min(1.35, pitch - (t.clientY - lastTY) * sens));
 lastTX = t.clientX; lastTY = t.clientY;
 });
@@ -488,7 +492,8 @@ if (Math.random() < cfg.accuracy) damagePlayer(cfg.dmg);
 }
 });
 for (let i = tracers.length - 1; i >= 0; i--) {
-if (--tracers[i].life <= 0) { scene.remove(tracers[i].mesh); tracers.splice(i, 1); }
+const tr = tracers.at(i);
+if (--tr.life <= 0) { scene.remove(tr.mesh); tracers.splice(i, 1); }
 }
 renderer.render(scene, camera);
 }
