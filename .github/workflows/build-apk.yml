@@ -32,7 +32,7 @@ jobs:
           npx cap init "BLAZE STRIKE" "com.blazestrike.game" --web-dir www
           npx cap add android
 
-      - name: Set App Icon
+      - name: Set App Icon and Landscape Mode
         run: |
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           for dir in android/app/src/main/res/mipmap-*; do
@@ -41,6 +41,7 @@ jobs:
             cp icon.png "$dir/ic_launcher_round.png" 2>/dev/null || true
             cp icon.png "$dir/ic_launcher_foreground.png" 2>/dev/null || true
           done
+          sed -i 's/android:name="com.blazestrike.game.MainActivity"/android:name="com.blazestrike.game.MainActivity" android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK
         run: |
