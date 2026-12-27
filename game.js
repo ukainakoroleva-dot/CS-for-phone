@@ -54,10 +54,10 @@ let sprayCount = 0, lastShotTime = 0, recoilPitch = 0, recoilYaw = 0;
 let yaw = 0, pitch = 0, moveX = 0, moveZ = 0, velY = 0, onGround = true;
 const keys = {};
 
-// Ініціалізація 3D-лобі одразу при відкритті гри
 initLobbyScene();
 
 function initLobbyScene() {
+  if (typeof THREE === 'undefined') return;
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0f172a);
   camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 50);
@@ -73,14 +73,12 @@ function initLobbyScene() {
   spot.position.set(2, 4, 3);
   scene.add(spot);
 
-  // Подіум у лобі
   const podium = new THREE.Mesh(
     new THREE.CylinderGeometry(1.1, 1.2, 0.12, 24),
     new THREE.MeshLambertMaterial({ color: 0x1e293b })
   );
   scene.add(podium);
 
-  // Персонаж із AK-47 у лобі
   lobbyChar = new THREE.Group();
   const legs = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.85, 0.3), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
   legs.position.y = 0.48;
@@ -91,7 +89,6 @@ function initLobbyScene() {
   const visor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.1, 0.04), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
   visor.position.set(0, 1.76, 0.16);
 
-  // Калаш у руках персонажа в лобі
   const ak = new THREE.Group();
   const akBody = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.09, 0.55), new THREE.MeshLambertMaterial({ color: 0x18181b }));
   const akWood = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.08, 0.24), new THREE.MeshLambertMaterial({ color: 0x92400e }));
@@ -121,7 +118,9 @@ document.getElementById('play-btn').onclick = () => {
   document.getElementById('lobby').style.display = 'none';
   document.getElementById('hud').style.display = 'block';
 
-  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  } catch (e) {}
   startMirageMatch();
 };
 
@@ -153,6 +152,14 @@ function startMirageMatch() {
   setupControls();
 }
 
+function addBlock(x, y, z, w, h, d, mat) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  mesh.position.set(x, y, z);
+  scene.add(mesh);
+  obstacleMeshes.push(mesh);
+  colliders.push(new THREE.Box3().setFromObject(mesh));
+}
+
 function buildMirageMap() {
   const sandFloor = new THREE.MeshLambertMaterial({ color: 0xd6b887 });
   const sandstoneWall = new THREE.MeshLambertMaterial({ color: 0xe2c799 });
@@ -169,30 +176,21 @@ function buildMirageMap() {
   siteZone.position.set(-4, 0.02, -4);
   scene.add(siteZone);
 
-  const blocks = [
-    { pos: [-5, 1.2, -5], size: [2.4, 2.4, 2.4], mat: woodCrate },
-    { pos: [-5, 3.3, -5], size: [2.2, 1.8, 2.2], mat: woodCrate },
-    { pos: [-2.8, 1.1, -5], size: [2.0, 2.2, 2.2], mat: woodCrate },
-    { pos: [-11, 1.2, -8], size: [2.5, 2.4, 2.5], mat: woodCrate },
-    { pos: [6, 1.1, 2], size: [3.2, 2.2, 2.2], mat: sandstoneWall },
-    { pos: [7, 2.6, 2], size: [1.6, 1.2, 2.2], mat: darkTrim },
-    { pos: [14, 3.0, -4], size: [2.0, 6.0, 14.0], mat: sandstoneWall },
-    { pos: [-14, 3.0, 10], size: [2.0, 6.0, 12.0], mat: sandstoneWall },
-    { pos: [-2, 3.0, -18], size: [4.5, 6.0, 4.5], mat: sandstoneWall },
-    { pos: [10, 1.3, -16], size: [2.6, 2.6, 2.6], mat: woodCrate },
-    { pos: [0, 3.5, -36], size:, mat: darkTrim },
-    { pos: [0, 3.5, 36], size:, mat: darkTrim },
-    { pos: [-36, 3.5, 0], size:, mat: darkTrim },
-    { pos: [36, 3.5, 0], size:, mat: darkTrim }
-  ];
+  addBlock(-5, 1.2, -5, 2.4, 2.4, 2.4, woodCrate);
+  addBlock(-5, 3.3, -5, 2.2, 1.8, 2.2, woodCrate);
+  addBlock(-2.8, 1.1, -5, 2.0, 2.2, 2.2, woodCrate);
+  addBlock(-11, 1.2, -8, 2.5, 2.4, 2.5, woodCrate);
+  addBlock(6, 1.1, 2, 3.2, 2.2, 2.2, sandstoneWall);
+  addBlock(7, 2.6, 2, 1.6, 1.2, 2.2, darkTrim);
+  addBlock(14, 3.0, -4, 2.0, 6.0, 14.0, sandstoneWall);
+  addBlock(-14, 3.0, 10, 2.0, 6.0, 12.0, sandstoneWall);
+  addBlock(-2, 3.0, -18, 4.5, 6.0, 4.5, sandstoneWall);
+  addBlock(10, 1.3, -16, 2.6, 2.6, 2.6, woodCrate);
 
-  blocks.forEach(b => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...b.size), b.mat);
-    mesh.position.set(...b.pos);
-    scene.add(mesh);
-    obstacleMeshes.push(mesh);
-    colliders.push(new THREE.Box3().setFromObject(mesh));
-  });
+  addBlock(0, 3.5, -36, 72, 7, 1, darkTrim);
+  addBlock(0, 3.5, 36, 72, 7, 1, darkTrim);
+  addBlock(-36, 3.5, 0, 1, 7, 72, darkTrim);
+  addBlock(36, 3.5, 0, 1, 7, 72, darkTrim);
 }
 
 function startRound() {
@@ -239,10 +237,10 @@ function playGunSound(type) {
   if (!audioCtx) return;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
-osc.type = type === 'knife' ? 'triangle' : 'sawtooth';
-const freq = type === 'awp' ? 110 : (type === 'ak47' ? 155 : (type === 'm4a1' ? 190 : 320));
-osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-osc.frequency.exponentialRampToValueAtTime(35, audioCtx.currentTime + 0.1);
+  osc.type = type === 'knife' ? 'triangle' : 'sawtooth';
+  const freq = type === 'awp' ? 110 : (type === 'ak47' ? 155 : (type === 'm4a1' ? 190 : 320));
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(35, audioCtx.currentTime + 0.1);
 gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
 osc.connect(gain); gain.connect(audioCtx.destination);
