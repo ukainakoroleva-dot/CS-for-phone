@@ -41,7 +41,7 @@ jobs:
             cp icon.png "$dir/ic_launcher_round.png" 2>/dev/null || true
             cp icon.png "$dir/ic_launcher_foreground.png" 2>/dev/null || true
           done
-          sed -i 's/android:name="com.blazestrike.game.MainActivity"/android:name="com.blazestrike.game.MainActivity" android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /g' android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK
         run: |
